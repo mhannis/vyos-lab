@@ -38,8 +38,20 @@ vp=$!
 trap 'kill "$vp" 2>/dev/null || true' EXIT
 for i in {1..25};do
  if test -S "$r/run/vpp/cli.sock";then
-   chroot "$r" /usr/bin/vppctl show plugins|grep '25.10.0-81-edge-r4'
+   chroot "$r" /usr/bin/vppctl show plugins|grep '25.10.0-81-edge-r5'
+   chroot "$r" /usr/bin/vppctl show edge ipsec punts |grep -q "unknown-tunnel4 0"
    chroot "$r" /usr/bin/vppctl show threads|grep -c vpp_wk
+   mount -t tmpfs tmpfs "$r/config"
+   mount -t tmpfs tmpfs "$r/tmp"
+   mkdir -p "$r/sys/class/dmi/id" "$r/run/qatlab" "$r/config/native-lab/feed"
+   chmod 0700 "$r/run/qatlab" "$r/config/native-lab" "$r/config/native-lab/feed"
+   cat /proc/sys/kernel/random/uuid >"$r/sys/class/dmi/id/product_uuid"
+   cp "$r/sys/class/dmi/id/product_uuid" "$r/config/native-lab/identity"
+   echo a >"$r/config/native-lab/role"
+   echo qat >"$r/run/qatlab/profile"
+   chroot "$r" /usr/bin/vppctl create loopback interface
+   chroot "$r" /usr/bin/vppctl set interface name loop0 eth5
+   chroot "$r" /usr/bin/python3 -B - <"$(dirname "$0")/binding.py"
    exit 0
  fi
  sleep 0.3
