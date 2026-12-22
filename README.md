@@ -10,3 +10,9 @@ Test procedures for [Edge builds](https://github.com/mhannis/vyos-edge-build). N
 The builder includes its own pinned copies of the checks used by CI. No test in this repository contacts a real router.
 
 The targets are Edge 680 and Edge 3400. The [isolated lifetime regression](t8251/) uses the patch from [VyOS PR 74](https://github.com/vyos/vyos-vpp-patches/pull/74) and externally supplied build dependencies. The [patch queue](https://github.com/vyos/vyos-vpp-patches) carries GPLv3 and the target source keeps the Cisco and Marvell Apache-2.0 notice. OpenAI Codex assisted with this patch and the tests.
+
+## Verify the writable overlay before reboot
+
+When running the pinned installer from a launch script, use a private temporary directory for staging. Restore the normal `umask 022` immediately before executing the installer. An inherited `077` can leave the writable overlay root at mode 0700. That prevents normal users and unprivileged services from traversing the new root even when the SquashFS checksum is correct.
+
+For the two qualified profiles, run `sudo bash check-staged.sh PREVIOUS_IMAGE_DIRECTORY NEW_IMAGE_DIRECTORY` with the actual mounted image directories before reboot. On any mismatch stay on the running image, restore its boot selection and investigate. Keep application directory ownership and permissions separate from the OS directory checks. Never apply recursive permission changes to the configuration or SSH keys.
