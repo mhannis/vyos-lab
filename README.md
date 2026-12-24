@@ -1,5 +1,7 @@
 # Edge qualification
 
+**R16 hardware qualification** - [One-tunnel method, rekeys and final results](docs/R16.md).
+
 Test procedures for [Edge builds](https://github.com/mhannis/vyos-edge-build). No lab access or router state is stored here.
 
 - Run python3 boot.py IMAGE.iso on an isolated KVM host for a NIC-free and disk-free serial login check.
